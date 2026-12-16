@@ -12,3 +12,13 @@
 .venue-links{flex-wrap:wrap;gap:12px}.venue-links>a:first-child{color:var(--color-primary);font-size:13px}
 /* 휴대폰에서 입력칸을 누를 때 iOS가 화면을 확대하지 않게 한다 */
 @media(max-width:640px){input,textarea{font-size:16px!important}}
+.range-fields{min-width:0;margin:0;padding:0;border:0}.range-fields legend{padding:0;font-size:13px;font-weight:600}
+.range-fields>div{display:flex;align-items:center;gap:8px;margin:6px 0}
+.range-fields input[type=date]{flex:1;min-width:0;width:100%;min-height:44px;margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;font-weight:400;-webkit-appearance:none;appearance:none}
+.range-fields small{font-weight:400;color:var(--color-muted)}.range-fields button{padding:0;text-decoration:underline;color:var(--color-primary)}
+.range-fields .range-warning,.range-warning{color:#a15341!important;line-height:1.55}
+.range-note{display:flex;align-items:center;gap:5px;font-size:12px;color:#8a5836!important}
+.calendar-panel .range-note{margin-top:7px}
+.day:disabled{background:#f1f3f5;cursor:not-allowed}.day:disabled .day-num{color:#b3bbc4}.day:disabled:hover{background:#f1f3f5;box-shadow:none}
+.month-switch button:disabled,.apply-month button:disabled{opacity:.35;cursor:not-allowed}
+.apply-day:disabled{background:#eef2f5;color:#b3bbc4!important;font-weight:500;cursor:not-allowed}

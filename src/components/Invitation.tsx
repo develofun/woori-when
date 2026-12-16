@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createInvite, editMeeting, removeMeeting, revokeInvite, type Meeting } from '../lib/store'
 import { applyLink, manageLink } from '../lib/route'
 import Icon from './Icon'
+import RangeFields, { validRange } from './RangeFields'
+import { inRange, rangeLabel, type Person } from '../types'
 import './invitation.css'
 function Envelope() {
   return <svg viewBox="0 0 36 36" width="31" height="31" fill="none" aria-hidden="true">
@@ -12,7 +14,7 @@ function Envelope() {
     <path d="m5 29 9-9m17 9-9-9" stroke="currentColor" strokeWidth="1.4"/>
   </svg>
 }
-export default function Invitation({ meeting, selected, removed }: { meeting: Meeting; selected: string; removed: () => void }) {
+export default function Invitation({ meeting, people, selected, removed }: { meeting: Meeting; people: Person[]; selected: string; removed: () => void }) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -22,6 +24,8 @@ export default function Invitation({ meeting, selected, removed }: { meeting: Me
   const linkInput = useRef<HTMLInputElement>(null)
   const [title, setTitle] = useState(meeting.title)
   const [description, setDescription] = useState(meeting.description)
+  const [range, setRange] = useState(meeting.range)
+  const excluded = people.filter(p => p.dates.some(d => inRange(d, meeting.range) && !inRange(d, range))).length
   useEffect(() => { if (open) dialog.current?.showModal(); else dialog.current?.close() }, [open])
   const url = meeting.invite ? applyLink(meeting.invite) : ''
   async function run(work: () => Promise<void>, success: string) {
@@ -39,12 +43,12 @@ export default function Invitation({ meeting, selected, removed }: { meeting: Me
   async function share() {
     try { await navigator.share({ title: meeting.title, text: `‘${meeting.title}’ 가능한 날짜를 알려 주세요.`, url }) } catch { /* 공유 취소 */ }
   }
-  function save(e: FormEvent) { e.preventDefault(); if (title.trim()) void run(() => editMeeting(meeting, title.trim(), description.trim()), '모임 소개를 저장했어요.') }
-  function show() { setOpen(true); setConfirm(''); setMessage(''); setError(''); setTitle(meeting.title); setDescription(meeting.description) }
+  function save(e: FormEvent) { e.preventDefault(); if (title.trim() && validRange(range)) void run(() => editMeeting(meeting, title.trim(), description.trim(), range), '모임 소개를 저장했어요.') }
+  function show() { setOpen(true); setConfirm(''); setMessage(''); setError(''); setTitle(meeting.title); setDescription(meeting.description); setRange(meeting.range) }
   return <><section className="invite-band" aria-label="참여자 초대">
     <div className="invite-seal"><Envelope /></div><div className="invite-summary">
       <div className="invite-tag">모임 초대장</div><h2>{meeting.title}</h2>
-      <p>{meeting.description || '초대 링크 하나로 가능한 날짜와 이동 위치를 받아보세요.'}</p>
+      <p>{meeting.description || '초대 링크 하나로 가능한 날짜와 이동 위치를 받아보세요.'}</p>{rangeLabel(meeting.range) && <p className="range-note"><Icon name="calendar" size={13}/>{rangeLabel(meeting.range)}</p>}
     </div><button className="invite-open" onClick={show}><Icon name="users" size={16}/>참여자 초대<Icon name="right" size={13}/></button>
   </section><dialog ref={dialog} className="edit-dialog invite-dialog" aria-labelledby="invite-title"
     onCancel={() => setOpen(false)} onClick={e => { if (e.target === dialog.current) setOpen(false) }}>
@@ -55,7 +59,9 @@ export default function Invitation({ meeting, selected, removed }: { meeting: Me
       <input required maxLength={100} value={title} onChange={e => setTitle(e.target.value)}/></label>
       <label>모임 설명 <small>선택</small><textarea value={description} rows={3} maxLength={1000}
         placeholder="참여자에게 전할 내용을 적어 주세요." onChange={e => setDescription(e.target.value)}/></label>
-      <button className="invite-secondary" disabled={busy || !title.trim()}><Icon name="check" size={15}/>소개 저장</button></form>
+      <RangeFields value={range} onChange={setRange}/>
+      {validRange(range) && excluded > 0 && <small className="range-warning" role="status">이 기간으로 바꾸면 {excluded}명의 응답 중 기간 밖 날짜가 집계에서 빠져요. 응답은 지워지지 않고, 기간을 되돌리면 다시 나타나요.</small>}
+      <button className="invite-secondary" disabled={busy || !title.trim() || !validRange(range)}><Icon name="check" size={15}/>소개 저장</button></form>
     <div className="invite-links"><h3>참여자 신청 링크</h3>
       <p>링크를 받은 사람은 자신의 일정만 제출할 수 있어요. 제출한 응답은 이 화면에 바로 나타나요.</p>
       {url ? <><label className="invite-url"><input readOnly aria-label="초대 주소" ref={linkInput} value={url}/>

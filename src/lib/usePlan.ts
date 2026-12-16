@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { savePeople, watchMeetings, watchPeople, type Meeting } from './store'
-import { keyOf, type Person, type Plan } from '../types'
+import { clampDate, keyOf, type Person, type Plan } from '../types'
 const CURRENT = 'moilnal.meeting'
 const remember = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* 저장 공간을 못 쓰는 브라우저 */ } }
 const recall = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
@@ -24,7 +24,7 @@ export function usePlan() {
       () => setError('참여자를 불러오지 못했어요.'))
   }, [id, attempt])
   const switchTo = useCallback((next: string) => { remember(CURRENT, next); setCurrent(next) }, [])
-  const plan: Plan | null = id && people?.id === id ? { people: people.rows, selected } : null
+  const plan: Plan | null = id && people?.id === id ? { people: people.rows, selected: clampDate(selected, meeting.range), range: meeting.range } : null
   function update(next: Plan) {
     if (!plan || !id) return
     setSelected(next.selected)

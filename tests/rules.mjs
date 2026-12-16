@@ -56,6 +56,19 @@ await no('앞 기기의 claim에 얹혀 가기', updateDoc(doc(other, 'meetings/
 await ok('셋째 기기 연결', claim(other, 'other', KEY))
 await ok('둘째 기기에서 목록 읽기', getDocs(collection(as('second'), 'meetings/m1/people')))
 
+const ranged = { title: '모임', description: '', from: '2027-01-10', to: '2027-01-20' }
+await no('거꾸로 된 기간', updateDoc(doc(host, 'meetings/m1'), { from: '2027-02-01', to: '2027-01-01' }))
+await no('날짜가 아닌 기간', updateDoc(doc(host, 'meetings/m1'), { from: '내일' }))
+await ok('모임 기간 정하기', updateDoc(doc(host, 'meetings/m1'), ranged))
+await ok('초대에 기간 반영', updateDoc(doc(host, `invites/${TOKEN}`), ranged))
+await no('기간보다 이른 응답', setDoc(doc(guest, 'meetings/m1/people/r1'), { ...answer, dates: ['2027-01-09', '2027-01-15'] }))
+await no('기간보다 늦은 응답', setDoc(doc(guest, 'meetings/m1/people/r1'), { ...answer, dates: ['2027-01-15', '2027-01-21'] }))
+await ok('기간 안 응답', setDoc(doc(guest, 'meetings/m1/people/r1'), { ...answer, dates: ['2027-01-10', '2027-01-20'] }))
+await ok('종료일만 정하기', updateDoc(doc(host, `invites/${TOKEN}`), { from: '' }))
+await ok('시작 제한이 없을 때 이른 응답', setDoc(doc(guest, 'meetings/m1/people/r2'), { ...answer, dates: ['2027-01-01'] }))
+await ok('기간 응답 정리', deleteDoc(doc(host, 'meetings/m1/people/r1')))
+await ok('기간 응답 정리 2', deleteDoc(doc(host, 'meetings/m1/people/r2')))
+
 await ok('초대 폐기', deleteDoc(doc(host, `invites/${TOKEN}`)))
 await no('폐기 후 응답', setDoc(doc(guest, 'meetings/m1/people/a2'), answer))
 await no('참여자가 모임 삭제', deleteDoc(doc(guest, 'meetings/m1')))

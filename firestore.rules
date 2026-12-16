@@ -6,8 +6,18 @@ service cloud.firestore {
     function meeting(id) { return /databases/$(database)/documents/meetings/$(id); }
     function isAdmin(id) { return signedIn() && request.auth.uid in get(meeting(id)).data.admins; }
     function text(value, max) { return value is string && value.size() > 0 && value.size() <= max; }
+    function day(value) { return value is string && value.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'); }
+    function validRange(d) {
+      return day(d.get('from', '')) && day(d.get('to', ''))
+        && (d.get('from', '') == '' || d.get('to', '') == '' || d.from <= d.to);
+    }
+    // 날짜는 앱에서 정렬해 보내므로 처음과 끝이 모임 기간 안인지 확인한다
+    function datesInside(dates, invite) {
+      return (invite.get('from', '') == '' || dates[0] >= invite.from)
+        && (invite.get('to', '') == '' || dates[dates.size() - 1] <= invite.to);
+    }
     function validIntro(d) {
-      return text(d.title, 100) && d.description is string && d.description.size() <= 1000;
+      return validRange(d) && text(d.title, 100) && d.description is string && d.description.size() <= 1000;
     }
     function validPerson(d) {
       return text(d.name, 80) && text(d.origin, 160) && text(d.home, 160)
@@ -18,10 +28,10 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid in resource.data.admins;
       allow create: if signedIn() && request.resource.data.admins == [request.auth.uid]
         && validIntro(request.resource.data)
-        && request.resource.data.keys().hasOnly(['title', 'description', 'admins', 'invite', 'manageKey', 'createdAt']);
+        && request.resource.data.keys().hasOnly(['title', 'description', 'admins', 'invite', 'manageKey', 'createdAt', 'from', 'to']);
       allow update: if signedIn() && (
         (request.auth.uid in resource.data.admins && validIntro(request.resource.data)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'invite']))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'invite', 'from', 'to']))
         // 관리용 링크를 가진 기기가 자신을 주최자로 추가
         || (request.resource.data.diff(resource.data).affectedKeys() == ['admins', 'claim'].toSet()
           && request.resource.data.admins == resource.data.admins.concat([request.auth.uid])
@@ -40,7 +50,8 @@ service cloud.firestore {
             && request.resource.data.createdAt == request.time
             && request.resource.data.dates.size() > 0
             && text(request.resource.data.invite, 100)
-            && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.meeting == id));
+            && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.meeting == id
+            && datesInside(request.resource.data.dates, get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data)));
         allow update: if isAdmin(id) && validPerson(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'origin', 'home', 'dates']);
         allow delete: if isAdmin(id);
@@ -50,9 +61,9 @@ service cloud.firestore {
     match /invites/{token} {
       allow get: if true;
       allow create: if token.size() >= 20 && isAdmin(request.resource.data.meeting) && validIntro(request.resource.data)
-        && request.resource.data.keys().hasOnly(['meeting', 'title', 'description', 'selected']);
+        && request.resource.data.keys().hasOnly(['meeting', 'title', 'description', 'selected', 'from', 'to']);
       allow update: if isAdmin(resource.data.meeting) && validIntro(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'from', 'to']);
       allow delete: if isAdmin(resource.data.meeting);
     }
     match /manageKeys/{key} {

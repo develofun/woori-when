@@ -2,10 +2,10 @@
 import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
   type DocumentData } from 'firebase/firestore'
 import { auth, db, ensureUser } from './firebase'
-import type { Person } from '../types'
+import type { DateRange, Person } from '../types'
 
-export type Meeting = { id: string; title: string; description: string; invite: string | null; manageKey: string; createdAt: number }
-export type Invite = { meeting: string; title: string; description: string; selected: string }
+export type Meeting = { id: string; title: string; description: string; invite: string | null; manageKey: string; createdAt: number; range: DateRange }
+export type Invite = { meeting: string; title: string; description: string; selected: string; range: DateRange }
 const secret = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(24))
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_')
@@ -14,6 +14,7 @@ const str = (v: unknown) => typeof v === 'string' ? v : ''
 const millis = (v: unknown) => (v as { toMillis?: () => number })?.toMillis?.() ?? 0
 const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) &&
   Number.isFinite(+new Date(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v
+const readRange = (v: DocumentData): DateRange => ({ from: isDate(v.from) ? v.from : '', to: isDate(v.to) ? v.to : '' })
 const fields = (p: Person) => ({ name: p.name, origin: p.origin, home: p.home, dates: p.dates })
 const people = (id: string) => collection(db, 'meetings', id, 'people')
 
@@ -30,7 +31,7 @@ export function watchMeetings(next: (m: Meeting[]) => void, fail: (e: Error) => 
       next(snapshot.docs.filter(d => d.data().createdAt).map(d => {
         const v = d.data()
         return { id: d.id, title: str(v.title), description: str(v.description), invite: str(v.invite) || null,
-          manageKey: str(v.manageKey), createdAt: millis(v.createdAt) }
+          manageKey: str(v.manageKey), createdAt: millis(v.createdAt), range: readRange(v) }
       }).sort((a, b) => b.createdAt - a.createdAt))
     }, fail)
   })
@@ -46,26 +47,26 @@ export function watchPeople(id: string, next: (p: Person[], state: { pending: bo
     next(rows.map(r => r.person), { pending: snapshot.metadata.hasPendingWrites, cached: snapshot.metadata.fromCache })
   }, fail)
 }
-export async function createMeeting(title: string, description: string) {
+export async function createMeeting(title: string, description: string, range: DateRange) {
   const user = await ensureUser()
   const ref = doc(collection(db, 'meetings'))
   const manageKey = secret()
   const batch = writeBatch(db)
-  batch.set(ref, { title, description, admins: [user.uid], invite: null, manageKey, createdAt: serverTimestamp() })
+  batch.set(ref, { title, description, ...range, admins: [user.uid], invite: null, manageKey, createdAt: serverTimestamp() })
   batch.set(doc(db, 'manageKeys', manageKey), { meeting: ref.id })
   await batch.commit()
   return ref.id
 }
-export async function editMeeting(m: Meeting, title: string, description: string) {
+export async function editMeeting(m: Meeting, title: string, description: string, range: DateRange) {
   const batch = writeBatch(db)
-  batch.update(doc(db, 'meetings', m.id), { title, description })
-  if (m.invite) batch.update(doc(db, 'invites', m.invite), { title, description })
+  batch.update(doc(db, 'meetings', m.id), { title, description, ...range })
+  if (m.invite) batch.update(doc(db, 'invites', m.invite), { title, description, ...range })
   await batch.commit()
 }
 export async function createInvite(m: Meeting, selected: string) {
   const token = secret()
   const batch = writeBatch(db)
-  batch.set(doc(db, 'invites', token), { meeting: m.id, title: m.title, description: m.description, selected })
+  batch.set(doc(db, 'invites', token), { meeting: m.id, title: m.title, description: m.description, selected, ...m.range })
   batch.update(doc(db, 'meetings', m.id), { invite: token })
   await batch.commit()
 }
@@ -117,7 +118,7 @@ export async function readInvite(token: string): Promise<Invite | null> {
   const found = await getDoc(doc(db, 'invites', token))
   if (!found.exists()) return null
   const v = found.data()
-  return { meeting: str(v.meeting), title: str(v.title), description: str(v.description), selected: isDate(v.selected) ? v.selected : '' }
+  return { meeting: str(v.meeting), title: str(v.title), description: str(v.description), selected: isDate(v.selected) ? v.selected : '', range: readRange(v) }
 }
 export type Application = { requestId: string; name: string; origin: string; home: string; dates: string[] }
 /** 같은 requestId로 다시 보내도 한 번만 저장된다. */

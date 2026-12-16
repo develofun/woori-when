@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { loadDirectory } from '../lib/directory'
 import { readInvite, submitApplication, type Application, type Invite } from '../lib/store'
-import { keyOf } from '../types'
+import { clampDate, inRange, keyOf } from '../types'
 import { isAmbiguousLocation, resolveLocationInput, type Location, type LocationInput } from '../lib/locationSearch'
 import ApplyCalendar from './ApplyCalendar'
 import Icon from './Icon'
@@ -35,7 +35,7 @@ function Notice({ title, children, kind = 'info' }: { title: string; children: R
   </section>
 }
 
-function GuestForm({ token, meeting, onInvalid }: { token: string; meeting: Invite; onInvalid: () => void }) {
+function GuestForm({ token, meeting, onInvalid, onChanged }: { token: string; meeting: Invite; onInvalid: () => void; onChanged: (m: Invite) => void }) {
   const [dates, setDates] = useState<string[]>([])
   const [name, setName] = useState('')
   const [origin, setOrigin] = useState(emptyLocation)
@@ -96,7 +96,15 @@ function GuestForm({ token, meeting, onInvalid }: { token: string; meeting: Invi
     try {
       const result = await limit(submitApplication(token, meeting.meeting, payload))
       if (result === 'accepted') setReceipt(payload)
-      else onInvalid()
+      else {
+        // 링크가 폐기됐거나, 입력하는 동안 주최자가 기간을 바꾼 경우
+        const fresh = await limit(readInvite(token))
+        if (!fresh) { onInvalid(); return }
+        pending.current = null
+        onChanged(fresh)
+        setDates(current => current.filter(d => inRange(d, fresh.range)))
+        setSubmitError('주최자가 일정을 받는 기간을 바꿨어요. 날짜를 다시 확인하고 보내 주세요.')
+      }
     } catch {
       setUncertain(true)
       setSubmitError('접수 결과를 확인하지 못했어요. 같은 응답으로 다시 시도하면 중복 저장되지 않아요.')
@@ -125,7 +133,7 @@ function GuestForm({ token, meeting, onInvalid }: { token: string; meeting: Invi
     </section>
     <form className="apply-form" noValidate onSubmit={submit}>
       <fieldset className="apply-form-fields" aria-label="신청 정보" disabled={busy || uncertain}>
-        <ApplyCalendar initial={meeting.selected > keyOf(new Date()) ? meeting.selected : keyOf(new Date())} dates={dates} onToggle={toggleDate} error={tried && !dates.length} />
+        <ApplyCalendar key={`${meeting.range.from}~${meeting.range.to}`} range={meeting.range} initial={clampDate(meeting.selected > keyOf(new Date()) ? meeting.selected : keyOf(new Date()), meeting.range)} dates={dates} onToggle={toggleDate} error={tried && !dates.length} />
         <section className="apply-card apply-details" aria-labelledby="apply-details-title">
           <div className="apply-card-heading"><span className="apply-step">02</span><div>
             <h2 id="apply-details-title">참여자 정보</h2><p>이름과 모임 전후에 이동할 위치를 입력해 주세요.</p>
@@ -169,7 +177,7 @@ function Invitation({ token }: { token: string }) {
     return () => { live = false }
   }, [token, attempt])
   return <Layout>
-    {state.phase === 'ready' ? <GuestForm token={token} meeting={state.meeting} onInvalid={() => setState({ phase: 'invalid' })} /> :
+    {state.phase === 'ready' ? <GuestForm token={token} meeting={state.meeting} onInvalid={() => setState({ phase: 'invalid' })} onChanged={meeting => setState({ phase: 'ready', meeting })} /> :
       state.phase === 'invalid' ? <Notice title="사용할 수 없는 초대 링크예요"><p>링크가 올바르지 않거나 주최자가 폐기했어요. 주최자에게 새 초대 링크를 요청해 주세요.</p></Notice> :
       state.phase === 'error' ? <Notice title="초대 정보를 불러오지 못했어요"><p>인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p>
         <button type="button" className="apply-button" onClick={() => { setState({ phase: 'loading' }); setAttempt(n => n + 1) }}>다시 시도</button></Notice> :
