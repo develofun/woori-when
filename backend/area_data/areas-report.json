@@ -1,0 +1,65 @@
+{
+  "source": "https://github.com/vuski/admdongkor/blob/master/ver20261001/HangJeongDong_ver20261001.geojson",
+  "input_sha256": "843ece3a0b3429742cd4a1b699cc13987a88b5e5401f382e7fdaaa194ea5e605",
+  "as_of": "2026-10-01",
+  "coordinate_order": "latitude, longitude (WGS84)",
+  "method": "largest polygon centroid (inside-checked); district = area-weighted mean",
+  "passed": false,
+  "inventory_source": null,
+  "inventory_code_count": null,
+  "missing_provinces": ["인천광역시"],
+  "row_count": 1099,
+  "missing_districts": [],
+  "rejected": [
+    [
+      105,
+      "서울특별시 중랑구 신내1동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      273,
+      "서울특별시 구로구 구로2동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      284,
+      "서울특별시 금천구 시흥5동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      351,
+      "서울특별시 서초구 방배2동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      368,
+      "서울특별시 강남구 개포1동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      1143,
+      "경기도 수원시장안구 송죽동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      1155,
+      "경기도 수원시권선구 곡선동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      1294,
+      "경기도 평택시 고덕면",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      1306,
+      "경기도 평택시 비전2동",
+      "폴리곤 내부 대표점 산출 불가"
+    ],
+    [
+      1534,
+      "경기도 김포시 양촌읍",
+      "폴리곤 내부 대표점 산출 불가"
+    ]
+  ]
+}

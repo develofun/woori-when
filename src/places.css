@@ -1,0 +1,70 @@
+.places-view { padding: var(--space-5); }
+.places-view h2 { margin-top: var(--space-2); }
+.places-intro { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-muted); line-height: 1.7; }
+.venue-dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin: 22px 0; }
+.venue-dates button { display: flex; align-items: center; gap: 10px; padding: var(--space-4); border: 1px solid var(--line); border-radius: 7px; background: var(--color-bg); }
+.venue-dates button[aria-pressed=true] { background: var(--peach); border-color: var(--color-accent); }
+.venue-dates small { color: #a9693e; font-size: 10px; font-weight: 700; letter-spacing: .5px; }
+.venue-dates b { font-size: 15px; }
+.venue-dates span { margin-left: auto; font-size: 11px; color: var(--color-muted); }
+.venue-search { display: flex; gap: var(--space-2); }
+.venue-search input { min-width: 0; flex: 1; color: var(--color-text); padding: 12px 14px; font-size: var(--text-sm); border: 1px solid var(--line); border-radius: 6px; }
+.query-history { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 11px; margin-top: var(--space-3); color: var(--color-muted); }
+.query-history button { background: var(--color-bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 7px; }
+.venue-results-heading { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-5) 0 var(--space-3); }
+.venue-results-heading h3 { font-size: 17px; }
+.venue-results-heading button,.places-view .empty-msg button { text-decoration: underline; font-size: 12px; }
+.venue-results { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(0, 1.2fr); gap: var(--space-4); }
+.venue-list { display: flex; flex-direction: column; gap: 9px; }
+.venue-card { border: 1px solid var(--line); border-radius: 7px; display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: var(--space-4); background: var(--color-surface); }
+.venue-card:hover { background: var(--color-bg); box-shadow: var(--shadow); }
+.venue-card>svg { align-self: center; margin-left: auto; color: var(--color-muted); }
+.venue-num { display: grid; place-items: center; width: 23px; height: 23px; flex-shrink: 0; font-weight: 600; font-size: 11px; color: white; background: var(--color-primary); border-radius: 50%; }
+.venue-category { font-size: 10px; color: var(--green); background: var(--mint); padding: 2px 6px; border-radius: 3px; }
+.venue-card strong { display: block; font-size: var(--text-base); margin: 6px 0; }
+.venue-card p { font-size: 11px; color: var(--color-muted); line-height: 1.6; }
+.venue-meta { display: flex; align-items: center; gap: var(--space-2); margin-top: 9px; font-size: 11px; }
+.booking-state { display: inline-block; color: #926a44; background: var(--peach); border-radius: 4px; padding: 3px 6px; font-size: 10px; }
+.map-cover { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); min-height: 340px; }
+.venue-map { position: absolute; inset: 0; height: 100%; min-height: 340px; width: 100%; }
+.venue-marker { display: grid; place-items: center; color: #fff; background: var(--color-primary); border-radius: 50% 50% 50% 0; box-shadow: 0 2px 5px #22344a30; border: 2px solid #fff; }
+.venue-marker span { font-size: 13px; font-weight: 700; }
+.map-notice { position: absolute; bottom: 21px; left: 8px; right: 8px; z-index: 450; background: var(--color-surface); padding: var(--space-2); border-radius: 5px; font-size: 11px; }
+.venue-dialog h2 { margin-top: var(--space-2); }
+.venue-dialog p svg { vertical-align: middle; }
+.venue-facts { display: grid; grid-template-columns: 85px 1fr; gap: 14px 8px; padding: var(--space-4) 0; border-block: 1px solid var(--line); font-size: var(--text-sm); line-height: 1.6; }
+.venue-facts dt { color: var(--color-muted); }.venue-facts dd { margin: 0; }
+.venue-dialog p.distance-help { font-size: 11px; }
+.reservation-info { background: var(--color-bg); padding: var(--space-4); border-radius: 6px; font-size: var(--text-sm); }
+.reservation-info p { margin: 5px 0 0; font-size: 12px; }
+.venue-dialog a { text-decoration: none; }
+@media(max-width: 900px) { .venue-dates button { flex-wrap: wrap; }.venue-dates span { margin-left: 0; } }
+@media(max-width: 640px) {
+  .places-view { padding: var(--space-4); }
+  .venue-dates { gap: 5px; margin: var(--space-4) 0; }
+  .venue-dates button { flex-direction: column; align-items: flex-start; padding: 9px 6px; gap: 4px; }
+  .venue-dates b { font-size: 12px; }
+  .venue-results { grid-template-columns: 1fr; }
+  .venue-search input { padding: 9px; }
+  .venue-search .primary { padding: 10px; }
+}
+.sort-guide { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:11px 14px; background:var(--color-bg); border-radius:6px; font-size:12px; margin-bottom:14px; }
+.sort-guide > span { display:inline-flex; align-items:center; gap:5px; }
+.sort-guide em { font:700 10px/17px Arial,sans-serif; width:17px; text-align:center; border:1px solid var(--line); border-radius:50%; background:var(--color-surface); }
+.sort-guide small { color:var(--color-muted); margin-left:auto; font-size:11px; }
+.venue-card > div { flex:1; min-width:0; }
+.travel-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:10px 0; padding-top:10px; border-top:1px solid var(--soft-line); }
+.travel-metrics small { display:block; color:var(--color-muted); font-size:10px; margin-bottom:3px; }
+.travel-metrics b { color:var(--color-primary); font-size:14px; }
+.location-alert { margin-bottom:12px; padding:14px; background:var(--peach); border-radius:6px; font-size:13px; line-height:1.65; }
+.location-alert button { padding:0; text-decoration:underline; }
+@media(max-width:640px){.sort-guide small{width:100%}.sort-guide{gap:7px}}
+.venue-source { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: 6px; font-size: var(--text-sm); }
+.venue-source summary { cursor: pointer; color: var(--color-primary); font-weight: 600; }
+.venue-source p { margin: var(--space-2) 0 0; line-height: 1.65; color: var(--color-muted); }
+
+.place-connection { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-5); background: var(--color-bg); border: 1px solid var(--line); border-radius: 7px; }
+.place-connection > svg { flex-shrink: 0; color: var(--color-primary); }
+.place-connection p { margin: var(--space-2) 0; font-size: var(--text-sm); line-height: 1.65; color: var(--color-muted); }
+.place-connection button { padding: 0; color: var(--color-primary); text-decoration: underline; font-size: var(--text-sm); }
+.venue-provider { color: var(--color-muted); font-size: 11px; }
