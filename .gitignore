@@ -8,7 +8,7 @@ __pycache__/
 .venv/
 venv/
 # 참여자 이름·위치가 들어 있는 실제 데이터 (커밋 금지)
-data/
+/data/
 *.db
 *.db-*
 *.sqlite
