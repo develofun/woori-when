@@ -1,12 +1,110 @@
 <!doctype html>
 <html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>앱</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="모두가 되는 날짜와 만나기 편한 장소를 찾는 모임 일정 플래너">
+  <meta name="theme-color" content="#20344b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="모일날">
+  <meta property="og:title" content="모일날 · 모임 일정 조율">
+  <meta property="og:description" content="가능한 날짜와 출발 위치를 알려 주세요.">
+  <meta property="og:image" content="https://develofun.github.io/woori-when/icons/Icon-512.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <title>모일날 · 모임 일정 조율</title>
+  <style>
+    #install-bar { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 14px; background: #fff4ea; border-bottom: 1px solid #f0d9c5;
+      font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: #26374c; word-break: keep-all; }
+    #install-bar[hidden] { display: none; }
+    #install-bar .msg { flex: 1; margin: 0; }
+    #install-bar .ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
+    #install-bar button { font: inherit; border: 0; cursor: pointer; min-height: 44px; flex: none; }
+    #install-bar .install { background: #233951; color: #fff; font-weight: 700; border-radius: 10px; padding: 0 16px; }
+    #install-bar .close { background: none; color: #707c8b; font-size: 20px; min-width: 44px; }
+  </style>
+</head>
+<body>
+  <div id="install-bar" role="region" aria-label="설치 안내" hidden>
+    <p class="msg"></p>
+    <button type="button" class="install" hidden>설치</button>
+    <button type="button" class="close" aria-label="설치 안내 닫기">✕</button>
+  </div>
+  <div id="root"></div>
+  <script>
+    // 휴대폰 브라우저에서 주최자 화면을 열었을 때만 설치를 안내한다 (memory-playground와 같은 방식)
+    (function () {
+      var CLOSED_KEY = 'moilnal.installBarClosedAt';
+      var HIDE_DAYS = 7;
+      var ua = navigator.userAgent;
+      var ios = /iPhone|iPad|iPod/.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+      var android = /Android/.test(ua);
+      var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      if (/^#\/(apply|manage)\//.test(location.hash)) return;
+      var bar = document.getElementById('install-bar');
+      var msg = bar.querySelector('.msg');
+      var installBtn = bar.querySelector('.install');
+      var deferred = null;
+
+      function closedRecently() {
+        try {
+          var t = Number(localStorage.getItem(CLOSED_KEY));
+          return t > 0 && Date.now() - t < HIDE_DAYS * 24 * 60 * 60 * 1000;
+        } catch (e) { return false; }
+      }
+      function hide() { bar.hidden = true; }
+
+      bar.querySelector('.close').addEventListener('click', function () {
+        try { localStorage.setItem(CLOSED_KEY, String(Date.now())); } catch (e) {}
+        hide();
+      });
+
+      if (installed || !(ios || android) || closedRecently()) return;
+
+      // 카카오톡·네이버 같은 앱 안의 브라우저: 설치할 수 없으니 브라우저로 열라고 안내
+      var inApp = /KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|Line\/|BAND\//.test(ua);
+      var shareIcon = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="공유 버튼"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+
+      if (inApp) {
+        msg.innerHTML = '이 앱 안에서는 설치할 수 없어요. 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 ' +
+          (ios ? '사파리' : '크롬') + '에서 열어 주세요.';
+      } else if (ios) {
+        // 아이폰 크롬·파이어폭스·엣지도 공유 버튼으로 홈 화면에 추가할 수 있다
+        var iosSafari = !/CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua);
+        msg.innerHTML = '홈 화면에 추가하면 앱처럼 바로 열 수 있어요. ' + (iosSafari ? '사파리 ' : '') + '공유 ' +
+          shareIcon + ' → <b>홈 화면에 추가</b>';
+      } else {
+        // 브라우저가 설치 가능을 알리기 전(또는 끝내 안 알릴 때) 보여 주는 메뉴 안내
+        var samsung = /SamsungBrowser\//.test(ua);
+        var chrome = /Chrome\/[\d.]+ Mobile/.test(ua) &&
+          !/SamsungBrowser|EdgA|OPR|Whale|YaBrowser|Firefox|; wv\)/.test(ua);
+        var menuGuide = samsung ? '아래 메뉴(⋮) → 현재 페이지 추가 → <b>웹 앱으로 설치</b>'
+          : chrome ? '크롬 메뉴(⋮) → <b>앱 설치</b>'
+          : '브라우저 메뉴 → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>';
+        msg.innerHTML = '홈 화면에 설치하면 앱처럼 바로 열 수 있어요. ' +
+          '<span class="fallback">' + menuGuide + '</span>';
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferred = e;
+          var fb = msg.querySelector('.fallback');
+          if (fb) fb.remove();
+          installBtn.hidden = false;
+        });
+        installBtn.addEventListener('click', function () {
+          if (!deferred) return;
+          deferred.prompt();
+          deferred.userChoice.then(function (r) {
+            if (r && r.outcome === 'accepted') hide();
+          });
+          deferred = null;
+        });
+        window.addEventListener('appinstalled', hide);
+      }
+      bar.hidden = false;
+    })();
+  </script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
 </html>

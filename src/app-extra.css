@@ -1,0 +1,14 @@
+.meeting-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:3px}
+.meeting-tabs button{flex:none;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--color-surface);font-size:13px;font-weight:600}
+.meeting-tabs button[aria-pressed=true]{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+.meeting-tabs .new-meeting{display:inline-flex;align-items:center;gap:5px;border-style:dashed}
+.start-panel{max-width:620px;margin:0 auto 24px;padding:28px}
+.start-panel h2{margin:8px 0}.start-panel>p{color:var(--color-muted);font-size:14px;line-height:1.65}
+.start-panel form{margin:20px 0}.start-panel label{font-size:13px;font-weight:600}
+.start-panel input{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--line);border-radius:6px;font-weight:400}
+.start-panel [role=alert],.sync-alert{color:#a15341;font-size:13px}.sync-alert button{text-decoration:underline}
+.start-actions{display:flex;justify-content:flex-end;align-items:center;gap:16px}
+.start-panel .start-note{font-size:12px}.start-note a,.apply-privacy a{color:inherit}
+.venue-links{flex-wrap:wrap;gap:12px}.venue-links>a:first-child{color:var(--color-primary);font-size:13px}
+/* 휴대폰에서 입력칸을 누를 때 iOS가 화면을 확대하지 않게 한다 */
+@media(max-width:640px){input,textarea{font-size:16px!important}}

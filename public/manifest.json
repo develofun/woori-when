@@ -1,0 +1,18 @@
+{
+  "name": "모일날 · 모임 일정 조율",
+  "short_name": "모일날",
+  "id": "/woori-when/",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "lang": "ko",
+  "background_color": "#f6f7f9",
+  "theme_color": "#20344b",
+  "description": "모두가 되는 날짜와 만나기 편한 장소를 찾아요.",
+  "icons": [
+    { "src": "icons/Icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/Icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/Icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/Icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

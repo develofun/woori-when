@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { api } from '../lib/api'
+import { loadDirectory } from '../lib/directory'
 import type { Person } from '../types'
 import Icon from './Icon'
 import LocationField from './LocationField'
-import { isAmbiguousLocation, makeLocationOptions, resolveLocationInput, type LocationInput } from '../lib/locationSearch'
+import { isAmbiguousLocation, resolveLocationInput, type Location, type LocationInput } from '../lib/locationSearch'
 type Props = { person: Person | null; close: () => void; commit: (p: Person) => void; remove: (id: string) => void }
 export default function PersonDialog({ person, close, commit, remove }: Props) {
   const [name, setName] = useState(person?.name ?? '')
@@ -11,7 +11,7 @@ export default function PersonDialog({ person, close, commit, remove }: Props) {
   const [home, setHome] = useState<LocationInput>({ value: person?.home ?? '', mode: person ? 'saved' : 'query' })
   const [submitted, setSubmitted] = useState(false)
   const [confirm, setConfirm] = useState(false)
-  const [locations, setLocations] = useState<ReturnType<typeof makeLocationOptions>>([])
+  const [locations, setLocations] = useState<Location[]>([])
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
   const ref = useRef<HTMLDialogElement>(null)
@@ -24,18 +24,11 @@ export default function PersonDialog({ person, close, commit, remove }: Props) {
     return () => { dialog?.close() }
   }, [])
   useEffect(() => {
-    const controller = new AbortController()
+    let live = true
     setPhase('loading')
-    api('location-directory', { signal: controller.signal }).then(async response => {
-      if (!response.ok) throw new Error()
-      const { locations } = await response.json()
-      if (!Array.isArray(locations)) throw new Error()
-      if (!controller.signal.aborted) {
-        setLocations(makeLocationOptions(locations))
-        setPhase('ready')
-      }
-    }).catch(() => { if (!controller.signal.aborted) setPhase('error') })
-    return () => controller.abort()
+    loadDirectory().then(({ locations }) => { if (live) { setLocations(locations); setPhase('ready') } })
+      .catch(() => { if (live) setPhase('error') })
+    return () => { live = false }
   }, [attempt])
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -1,7 +1,6 @@
 // Exercise the very same matcher that renders both comboboxes, without a server or live database.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
 import ts from 'typescript'
 const source = readFileSync(new URL('../src/lib/locationSearch.ts', import.meta.url), 'utf8')
 const js = ts.transpile(source, { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext })
@@ -9,9 +8,7 @@ const { makeLocationOptions, searchLocations, matchLocation, locationDisplayName
   isAmbiguousLocation, resolveLocationInput, locationSuggestions } = await import(
   `data:text/javascript;base64,${Buffer.from(js).toString('base64')}`
 )
-const rows = JSON.parse(execFileSync('python3', ['-c',
-  'from backend.catalog import LOCATION_OPTIONS; import json; print(json.dumps(LOCATION_OPTIONS,ensure_ascii=False))'
-], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }))
+const rows = JSON.parse(readFileSync(new URL('../public/data/directory.json', import.meta.url), 'utf8')).locations
 const locations = makeLocationOptions(rows)
 assert.equal(new Set(locations.map(p => p.key)).size, locations.length)
 for (const p of locations) {

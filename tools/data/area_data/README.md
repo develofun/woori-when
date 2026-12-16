@@ -11,7 +11,7 @@
 3. 먼저 별도 폴더로 변환하고 보고서의 원본·기준일·개별 코드를 확인한 뒤 앱의 검색 회귀 검사를 진행합니다.
 
 ```sh
-python -m backend.area_data.import_areas /path/to/HangJeongDong.geojson \
+python -m tools.data.area_data.import_areas /path/to/HangJeongDong.geojson \
   --source '경계 원본 URL' --source-terms '재배포 조건 URL' \
   --inventory /path/to/official-current-dongs.csv \
   --inventory-source '공식 행정기관코드 원본 URL' \
@@ -23,4 +23,4 @@ python -m backend.area_data.import_areas /path/to/HangJeongDong.geojson \
 - 행정기관코드별 누락, 미등록 코드, 중복 코드나 이름, 관할 및 이름 불일치, 좌표 결측·반전·시도별 범위 오류를 검출합니다. 좌표 범위는 이상값 감지용이며 별도 관할 경계와의 공간 대조나 원본 경계 정확도 자체를 보장하지 않습니다. 인천은 서해 도서를 포괄하는 범위를 별도로 사용합니다.
 - 실패하면 `areas-validation-failed.json`을 기록하고 기존 목록과 성공 보고서는 보존합니다. 통과하면 `areas-report.json`에 코드와 이름의 대응표, 시도별 집계, 원본 해시와 기준일을 기록합니다. 보고서의 완전성은 독립 대조 목록이 해당 기준일의 실제 전체 목록이라는 전제에 따릅니다.
 
-합성 입력 테스트: `python -m unittest backend.area_data.test_import_areas`. 이 테스트는 변환 규칙을 확인하며 실제 경계·코드 자료의 대조를 대신하지 않습니다.
+합성 입력 테스트: `python -m unittest tools.data.area_data.test_import_areas`. 이 테스트는 변환 규칙을 확인하며 실제 경계·코드 자료의 대조를 대신하지 않습니다.

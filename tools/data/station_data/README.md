@@ -6,6 +6,6 @@
 
 `stations-report.json`은 변환 CSV의 해시, 역별 주소·노선·원본 기준일, 제외 행을 기록한다. 중랑구 양원역 행에는 서울이 아닌 좌표가 기재돼 제외했다. 새 운영기관 자료에서 좌표를 확인하기 전까지 오기 좌표를 사용하지 않는다.
 
-재생성: 원본의 첫 시트를 CSV로 내보내고 `python -m backend.station_data.import_stations <원본.csv> --source <원본URL> --as-of 2026-06-30 --allow-rejected` 실행. 기본 모드에서는 거부 행이 있으면 기존 목록을 교체하지 않는다. 같은 기준일 운영기관 목록의 `소재지,역명,노선명` CSV가 있으면 `--inventory`와 `--inventory-source`로 독립 대조할 수 있다. 현재 보고서의 `inventory_comparison: null`은 전체 운영역 대조가 아직 없음을 뜻한다.
+재생성: 원본의 첫 시트를 CSV로 내보내고 `python -m tools.data.station_data.import_stations <원본.csv> --source <원본URL> --as-of 2026-06-30 --allow-rejected` 실행. 기본 모드에서는 거부 행이 있으면 기존 목록을 교체하지 않는다. 같은 기준일 운영기관 목록의 `소재지,역명,노선명` CSV가 있으면 `--inventory`와 `--inventory-source`로 독립 대조할 수 있다. 현재 보고서의 `inventory_comparison: null`은 전체 운영역 대조가 아직 없음을 뜻한다.
 
-`npm test`는 앱에서 사용하는 전체 자동완성 목록을 점검하고 회기·판교의 약칭과 정식명을 검사한다. `python -m unittest backend.test_regional_search`는 역 선택값 저장 후 추천 거리와 원본 대표점의 일치 여부를 검사한다.
+목록을 바꾼 뒤에는 `python3 -m tools.data.export_directory`로 앱이 읽는 파일을 다시 만든다. `npm test`는 전체 자동완성 목록과 회기·판교의 약칭·정식명, 추천 거리 계산을 검사한다.

@@ -1,0 +1,65 @@
+rules_version = '2';
+// 모임 주최자만 참여자 정보를 읽는다. 초대받은 사람은 모임 소개를 보고 자기 응답을 한 번 낼 수 있다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function meeting(id) { return /databases/$(database)/documents/meetings/$(id); }
+    function isAdmin(id) { return signedIn() && request.auth.uid in get(meeting(id)).data.admins; }
+    function text(value, max) { return value is string && value.size() > 0 && value.size() <= max; }
+    function validIntro(d) {
+      return text(d.title, 100) && d.description is string && d.description.size() <= 1000;
+    }
+    function validPerson(d) {
+      return text(d.name, 80) && text(d.origin, 160) && text(d.home, 160)
+        && d.dates is list && d.dates.size() <= 366 && d.createdAt is timestamp;
+    }
+
+    match /meetings/{id} {
+      allow read: if signedIn() && request.auth.uid in resource.data.admins;
+      allow create: if signedIn() && request.resource.data.admins == [request.auth.uid]
+        && validIntro(request.resource.data)
+        && request.resource.data.keys().hasOnly(['title', 'description', 'admins', 'invite', 'manageKey', 'createdAt']);
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.admins && validIntro(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'invite']))
+        // 관리용 링크를 가진 기기가 자신을 주최자로 추가
+        || (request.resource.data.diff(resource.data).affectedKeys() == ['admins', 'claim'].toSet()
+          && request.resource.data.admins == resource.data.admins.concat([request.auth.uid])
+          && resource.data.admins.size() < 20
+          // 기기마다 값이 달라서, 앞 기기가 남긴 claim으로는 통과할 수 없다
+          && request.resource.data.claim == resource.data.manageKey + ':' + request.auth.uid));
+      allow delete: if signedIn() && request.auth.uid in resource.data.admins;
+
+      match /people/{person} {
+        allow read: if isAdmin(id) || (signedIn() && resource != null && resource.data.get('uid', '') == request.auth.uid);
+        allow create: if validPerson(request.resource.data) && (
+          (isAdmin(id) && request.resource.data.keys().hasOnly(['name', 'origin', 'home', 'dates', 'createdAt']))
+          || (signedIn()
+            && request.resource.data.keys().hasOnly(['name', 'origin', 'home', 'dates', 'createdAt', 'uid', 'invite'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.dates.size() > 0
+            && text(request.resource.data.invite, 100)
+            && get(/databases/$(database)/documents/invites/$(request.resource.data.invite)).data.meeting == id));
+        allow update: if isAdmin(id) && validPerson(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'origin', 'home', 'dates']);
+        allow delete: if isAdmin(id);
+      }
+    }
+    // 문서 ID가 곧 비밀 토큰이다. 목록 조회는 막고, 아는 사람만 하나씩 읽는다.
+    match /invites/{token} {
+      allow get: if true;
+      allow create: if token.size() >= 20 && isAdmin(request.resource.data.meeting) && validIntro(request.resource.data)
+        && request.resource.data.keys().hasOnly(['meeting', 'title', 'description', 'selected']);
+      allow update: if isAdmin(resource.data.meeting) && validIntro(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description']);
+      allow delete: if isAdmin(resource.data.meeting);
+    }
+    match /manageKeys/{key} {
+      allow get: if signedIn();
+      allow create: if signedIn() && key.size() >= 20 && request.resource.data.keys().hasOnly(['meeting'])
+        && request.auth.uid in getAfter(meeting(request.resource.data.meeting)).data.admins;
+      allow delete: if isAdmin(resource.data.meeting);
+    }
+  }
+}
