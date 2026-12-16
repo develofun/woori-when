@@ -19,7 +19,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # 이 저장소는 SHA-256 형식이라 actions/checkout@v4로 받을 수 없어 git으로 직접 받는다
+      - run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git log -1 --format='%H %s'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
