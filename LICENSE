@@ -1,0 +1,27 @@
+Copyright (c) 2026 develofun. All rights reserved.
+
+This repository is published for viewing only. No license is granted to copy,
+modify, distribute, or publish this software or its assets (including on app
+stores or other websites), in whole or in part, without prior written permission.
+
+Third-party data and components keep their own licenses and terms, and this
+notice does not restrict them. In particular, the place and location data under
+public/data/ and tools/data/ are derived from:
+- OpenStreetMap (c) OpenStreetMap contributors, Open Database License (ODbL)
+  https://www.openstreetmap.org/copyright
+- Korean public data (소상공인시장진흥공단 상가(상권)정보, 도시철도 역사정보,
+  행정구역 자료) under the terms of their providers
+See "자료 출처" in README.md for the sources.
+
+---
+
+Copyright (c) 2026 develofun. 모든 권리 보유.
+
+이 저장소는 열람용으로만 공개합니다. 사전 서면 허락 없이 이 소프트웨어와 그 자산의
+전부 또는 일부를 복제·수정·배포하거나 앱 스토어·다른 웹사이트 등에 게시할 수 없습니다.
+
+외부 자료와 구성요소는 각자의 라이선스와 이용 조건을 따르며, 이 고지가 그 권리를
+제한하지 않습니다. 특히 public/data/ 와 tools/data/ 의 장소·위치 자료는 다음에서 가져왔습니다.
+- OpenStreetMap © OpenStreetMap 기여자, Open Database License (ODbL)
+- 공공데이터 (소상공인시장진흥공단 상가(상권)정보, 도시철도 역사정보, 행정구역 자료) — 각 제공처의 이용 조건
+출처는 README.md의 "자료 출처"를 참고하세요.
