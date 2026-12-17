@@ -45,6 +45,9 @@ Playwright가 설치된 곳에서 실행합니다. 에뮬레이터 프로젝트�
 ## 배포
 - **웹**: `main`에 푸시하면 GitHub Actions가 테스트 → 빌드 → Pages 배포
 - **접근 규칙**: 바꿨을 때만 `firebase deploy --only firestore:rules`
+- **검색 노출**: 기능이나 소개 문구를 크게 바꾸면 [develofun.github.io](https://github.com/develofun/develofun.github.io) 저장소의
+  `sitemap.xml` 날짜(`lastmod`)와 `llms.txt`도 고치고, `index.html`의 소개 글(`#intro`)·설명 메타·구조화 데이터를 맞춥니다.
+  자세한 목록은 그 저장소 README의 "페이지를 바꿀 때 같이 고칠 것"
 
 ## 장소 자료 갱신 (분기마다)
 1. [소상공인시장진흥공단 상가(상권)정보](https://www.data.go.kr/data/15083033/fileData.do) ZIP과
