@@ -3,18 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="모두가 되는 날짜와 만나기 편한 장소를 찾는 모임 일정 플래너">
+  <meta name="description" content="모임 날짜 정하기와 약속 장소 추천을 한 번에. 초대 링크로 가능한 날짜와 출발지를 모아 가장 많이 모이는 날짜 TOP 3와 모두에게 가까운 서울·경기 장소를 찾아 줍니다. 무료, 광고·회원가입 없음.">
   <meta name="theme-color" content="#20344b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="모일날">
+  <link rel="canonical" href="https://develofun.github.io/woori-when/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="develofun 놀이터">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:url" content="https://develofun.github.io/woori-when/">
   <meta property="og:title" content="모일날 · 모임 일정 조율">
   <meta property="og:description" content="가능한 날짜와 출발 위치를 알려 주세요.">
-  <meta property="og:image" content="https://develofun.github.io/woori-when/icons/Icon-512.png">
+  <meta property="og:image" content="https://develofun.github.io/woori-when/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-  <title>모일날 · 모임 일정 조율</title>
+  <title>모일날 · 모임 날짜 정하기와 약속 장소 추천</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "@id": "https://develofun.github.io/woori-when/#app",
+    "name": "모일날",
+    "alternateName": "woori-when",
+    "url": "https://develofun.github.io/woori-when/",
+    "description": "모임 날짜를 정하고 만날 장소를 추천받는 웹앱. 초대 링크로 참여자의 가능한 날짜와 출발지·귀가 위치를 모아, 가장 많이 모일 수 있는 날짜 TOP 3와 모두에게 가까운 서울·경기 음식점·카페·공원을 추천합니다.",
+    "applicationCategory": "ProductivityApplication",
+    "operatingSystem": "웹 브라우저 (안드로이드, 아이폰, 컴퓨터)",
+    "inLanguage": "ko-KR",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "image": "https://develofun.github.io/woori-when/icons/Icon-512.png",
+    "featureList": [
+      "초대 링크로 참여자의 가능한 날짜 모으기",
+      "가장 많이 모일 수 있는 날짜 TOP 3",
+      "출발지와 귀가 위치 기준 서울·경기 장소 추천",
+      "일정을 받을 기간 지정",
+      "회원가입 없음, 광고 없음"
+    ],
+    "author": { "@type": "Person", "@id": "https://develofun.github.io/#author", "name": "develofun", "url": "https://develofun.github.io/" },
+    "isPartOf": { "@id": "https://develofun.github.io/#site" }
+  }
+  </script>
+  <script>
+    // 초대·관리 링크로 들어왔을 때는 앱 소개 글을 잠깐이라도 보이지 않게 한다
+    if (/^#\/(apply|manage)\//.test(location.hash)) document.documentElement.className += ' deep';
+  </script>
   <style>
+    /* 앱이 뜨기 전에 보이는 소개 글 (검색엔진·AI 검색용). React가 #root를 그리면 사라진다 */
+    #intro { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; color: #26374c; word-break: keep-all;
+      font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+    #intro h1 { font-size: 26px; margin: 0 0 6px; }
+    #intro h2 { font-size: 19px; margin: 28px 0 8px; }
+    #intro a { color: #233951; }
+    .deep #intro { display: none; }
     #install-bar { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 14px; background: #fff4ea; border-bottom: 1px solid #f0d9c5;
       font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: #26374c; word-break: keep-all; }
     #install-bar[hidden] { display: none; }
@@ -31,7 +76,35 @@
     <button type="button" class="install" hidden>설치</button>
     <button type="button" class="close" aria-label="설치 안내 닫기">✕</button>
   </div>
-  <div id="root"></div>
+  <div id="root">
+    <main id="intro">
+      <h1>모일날 · 모임 날짜와 장소 정하기</h1>
+      <p>모두가 되는 날짜와 만나기 편한 장소를 찾아 주는 무료 웹앱입니다. 광고와 회원가입이 없고, 참여자는 앱을 설치하지 않아도 됩니다.</p>
+      <h2>이렇게 써요</h2>
+      <ol>
+        <li>주최자가 모임 주제와 일정을 받을 기간(시작일·종료일)을 정해 모임을 만들어요.</li>
+        <li>초대 링크를 카카오톡 등으로 보내요.</li>
+        <li>참여자는 링크를 열어 이름, 가능한 날짜, 출발지와 귀가 위치(역이나 동네)를 적어요.</li>
+        <li>응답이 주최자 화면에 바로 모이고, 날짜와 장소 추천이 나와요.</li>
+      </ol>
+      <h2>주요 기능</h2>
+      <ul>
+        <li><b>날짜 투표 결과</b>: 가장 많이 모일 수 있는 날짜 TOP 3 (인원이 같으면 이른 날짜 먼저)</li>
+        <li><b>약속 장소 추천</b>: 참석자 모두의 출발지·귀가 위치에서 가까운 서울·경기 음식점, 카페, 공원을 날짜마다 최대 3곳. 거리 합과 예상 지하철 이동 시간으로 고릅니다.</li>
+        <li><b>여러 모임 관리</b>: 모임을 여러 개 만들고, 관리용 링크로 다른 기기에서 이어서 관리</li>
+        <li><b>앱처럼 설치</b>: 휴대폰 홈 화면에 추가하면 앱처럼 열리고, 한 번 본 내용은 인터넷 없이도 볼 수 있어요.</li>
+      </ul>
+      <h2>자주 묻는 질문</h2>
+      <h3>참여자도 가입해야 하나요?</h3>
+      <p>아니요. 주최자와 참여자 모두 가입 없이 씁니다. 이메일이나 전화번호를 받지 않아요.</p>
+      <h3>다른 사람의 응답이 보이나요?</h3>
+      <p>응답은 주최자만 봅니다. 참여자는 자기 응답만 볼 수 있어요.</p>
+      <h3>어느 지역 장소를 추천하나요?</h3>
+      <p>서울과 경기입니다. 소상공인시장진흥공단 상가정보와 OpenStreetMap 공개 자료를 쓰기 때문에 최근에 문을 열거나 닫은 곳은 다를 수 있어요.</p>
+      <p><a href="/woori-when/privacy.html">개인정보 안내</a> · <a href="/">develofun 놀이터의 다른 앱</a></p>
+      <noscript><p>모일날은 자바스크립트가 켜진 브라우저에서 쓸 수 있어요.</p></noscript>
+    </main>
+  </div>
   <script>
     // 휴대폰 브라우저에서 주최자 화면을 열었을 때만 설치를 안내한다 (memory-playground와 같은 방식)
     (function () {
